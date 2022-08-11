@@ -922,6 +922,12 @@ static int i2c_ack_failed(struct i2c_handle_s *hi2c, uint64_t timeout_ref)
 /* Wait TXIS bit is 1 in I2C_ISR register */
 static int i2c_wait_txis(struct i2c_handle_s *hi2c, uint64_t timeout_ref)
 {
+#ifdef CFG_STM32_I2C_AVOID_EARLY_NACKF
+	while (!timeout_elapsed(timeout_ref)) {
+		if (io_read32(get_base(hi2c) + I2C_ISR) & I2C_ISR_TXIS)
+			return 0;
+	}
+#else
 	while (!timeout_elapsed(timeout_ref)) {
 		if (io_read32(get_base(hi2c) + I2C_ISR) & I2C_ISR_TXIS)
 			break;
@@ -931,6 +937,7 @@ static int i2c_wait_txis(struct i2c_handle_s *hi2c, uint64_t timeout_ref)
 
 	if (io_read32(get_base(hi2c) + I2C_ISR) & I2C_ISR_TXIS)
 		return 0;
+#endif
 
 	if (i2c_ack_failed(hi2c, timeout_ref))
 		return -1;
