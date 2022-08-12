@@ -54,6 +54,7 @@ int glue_i2c_init(void)
 	return native_i2c_init();
 }
 
+#ifndef CFG_NXP_SE05X_DISABLE_TRAMPOLINE
 static TEE_Result load_trampoline(void)
 {
 	transfer = rpc_io_i2c_transfer;
@@ -62,3 +63,4 @@ static TEE_Result load_trampoline(void)
 }
 
 boot_final(load_trampoline);
+#endif
