@@ -20,6 +20,7 @@
 /* Expect a single SE05x instance */
 static struct i2c_handle_s i2c_handle;
 static uint32_t se05x_i2c_addr;
+static uint8_t initialized;
 
 static int dt_get_se05x_node(void *fdt)
 {
@@ -88,6 +89,9 @@ int native_i2c_init(void)
 	size_t pin_count = 0;
 	struct stm32_i2c_init_s i2c_init = { };
 
+	if (initialized)
+		return 0;
+
 	ret = dt_se05x_i2c_config(&i2c_info, &pinctrl, &pin_count, &i2c_init);
 	if (ret < 0) {
 		EMSG("I2C configuration failed %d", ret);
@@ -119,6 +123,7 @@ int native_i2c_init(void)
 		panic();
 	}
 
+	initialized = 1;
 	return 0;
 }
 
